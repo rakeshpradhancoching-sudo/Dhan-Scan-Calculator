@@ -1,0 +1,9 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="100" fill="#174c38"/>
+  <rect x="65" y="85" width="382" height="342" rx="40" fill="#f5fff7"/>
+  <rect x="105" y="125" width="302" height="135" rx="20" fill="#173d31"/>
+  <text x="256" y="222" font-family="Arial" font-size="82" font-weight="bold" text-anchor="middle" fill="#ff4b43">88.8</text>
+  <text x="256" y="325" font-family="Arial" font-size="45" font-weight="bold" text-anchor="middle" fill="#174c38">DHAN</text>
+  <text x="256" y="380" font-family="Arial" font-size="45" font-weight="bold" text-anchor="middle" fill="#174c38">SCAN</text>
+</svg>
