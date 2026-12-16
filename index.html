@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#174c38">
+<meta name="description" content="Offline Dhan Mandi Weight Calculator">
+<title>Dhan Scan Calculator</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top-header">
+  <div class="logo">🌾</div>
+  <div>
+    <h2>DHAN SCAN</h2>
+    <p>Smart Weight Calculator</p>
+  </div>
+  <span class="offline">OFFLINE</span>
+</header>
+
+<main class="container">
+
+  <section class="welcome">
+    <h2>Namaskar! 🙏</h2>
+    <p>Dhan mandi ka poora hisaab ek jagah.</p>
+  </section>
+
+  <section class="summary-grid">
+    <div class="summary-card">
+      <span>Total Customers</span>
+      <h2 id="customerCount">0</h2>
+    </div>
+    <div class="summary-card">
+      <span>Total Napai</span>
+      <h2 id="totalWeight">0.00 KG</h2>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>👨‍🌾 Naya Customer Register</h3>
+
+    <label>Customer ka naam</label>
+    <input id="customerName" type="text"
+      placeholder="Naam likhiye">
+
+    <label>Kitna dhan napna hai? (Quintal)</label>
+    <input id="targetQuintal" type="number"
+      min="0.01" step="0.01"
+      placeholder="Jaise 20">
+
+    <button id="registerBtn" class="primary">
+      + Register Customer
+    </button>
+  </section>
+
+  <section class="card">
+    <h3>📋 Customer List</h3>
+    <div id="customerList">
+      <p class="empty">Abhi koi customer register nahi hai.</p>
+    </div>
+  </section>
+
+  <section id="workSection" class="card" hidden>
+    <h3>⚖️ Current Customer</h3>
+    <h2 id="activeName">Customer Name</h2>
+
+    <div class="weight-box">
+      <small>Total Registered</small>
+      <h2 id="targetDisplay">0 KG</h2>
+
+      <small>Ab Tak Nap Chuka</small>
+      <h2 id="doneDisplay">0 KG</h2>
+
+      <small>Abhi Baaki</small>
+      <h1 id="remainingDisplay">0 KG</h1>
+
+      <p id="quintalDisplay">0.00 Quintal</p>
+    </div>
+
+    <h3>📷 Weight Scanner</h3>
+    <button id="scanBtn" class="primary">
+      OPEN CAMERA SCANNER
+    </button>
+
+    <h3>Manual Weight Entry</h3>
+    <input id="manualWeight" type="number"
+      min="0.01" step="0.01"
+      placeholder="Weight KG mein">
+
+    <button id="addWeightBtn" class="primary">
+      ADD WEIGHT
+    </button>
+
+    <h3>Scan History</h3>
+    <div id="scanHistory">
+      <p class="empty">Abhi koi scan nahi hua.</p>
+    </div>
+
+    <button id="completeBtn" class="secondary">
+      Customer Complete
+    </button>
+  </section>
+
+  <section class="card">
+    <h3>📊 Reports</h3>
+    <button id="reportBtn" class="secondary">
+      View All Reports
+    </button>
+    <button id="pdfBtn" class="secondary">
+      Download PDF
+    </button>
+  </section>
+
+</main>
+
+<footer>
+  <p>DHAN SCAN CALCULATOR</p>
+  <small>Offline Mandi Management System</small>
+</footer>
+
+<script src="app.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.log("Offline setup:", error));
+  });
+}
+</script>
+
+</body>
+</html>
