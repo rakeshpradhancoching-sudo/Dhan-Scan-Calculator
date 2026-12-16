@@ -12,11 +12,38 @@
   <link rel="icon" type="image/svg+xml" href="./icon-512.svg">
   <link rel="stylesheet" href="./style.css">
 
-  <meta name="description" content="Dhan Mandi Weight Calculator - KG और Quintal में वजन का हिसाब">
+  <meta name="description" content="Offline Dhan Mandi Weight Calculator">
 
   <style>
     [hidden] {
       display: none !important;
+    }
+
+    #cameraVideo {
+      width: 100%;
+      max-height: 350px;
+      object-fit: contain;
+      background: #111;
+      border-radius: 12px;
+      margin-top: 12px;
+    }
+
+    #cameraMessage {
+      padding: 12px;
+      background: #e5f1e9;
+      border-radius: 10px;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    #capturedPreview img {
+      width: 100%;
+      border-radius: 12px;
+      margin-top: 12px;
+    }
+
+    .scanner-section button {
+      margin-top: 10px;
     }
   </style>
 </head>
@@ -35,12 +62,12 @@
     <!-- SUMMARY -->
     <section class="summary-grid">
 
-      <div class="card summary-card">
+      <div class="summary-card">
         <h3>कुल ग्राहक</h3>
         <div id="customerCount">0</div>
       </div>
 
-      <div class="card summary-card">
+      <div class="summary-card">
         <h3>कुल वजन</h3>
         <div id="totalWeight">0 KG</div>
       </div>
@@ -53,13 +80,17 @@
       <h2>➕ नया ग्राहक जोड़ें</h2>
 
       <label for="customerName">ग्राहक का नाम</label>
+
       <input
         type="text"
         id="customerName"
         placeholder="ग्राहक का नाम लिखें"
       >
 
-      <label for="targetQuintal">कितना धान तौलना है? (क्विंटल)</label>
+      <label for="targetQuintal">
+        कितना धान तौलना है? (क्विंटल)
+      </label>
+
       <input
         type="number"
         id="targetQuintal"
@@ -93,8 +124,9 @@
       <h3 id="activeName">ग्राहक का नाम</h3>
 
       <div class="weight-box">
+
         <div>
-          <span>कुल निर्धारित वजन</span>
+          <span>निर्धारित वजन</span>
           <h2 id="targetDisplay">0 KG</h2>
         </div>
 
@@ -109,22 +141,63 @@
         </div>
 
         <div>
-          <span>कुल क्विंटल</span>
-          <h2 id="quintalDisplay">0 क्विंटल</h2>
+          <span>अब तक कुल क्विंटल</span>
+          <h2 id="quintalDisplay">0.00 Quintal</h2>
         </div>
+
       </div>
 
       <!-- CAMERA SCANNER -->
       <div class="scanner-section">
 
-        <h3>📷 कैमरा से वजन स्कैन करें</h3>
+        <h3>📷 कैमरा वजन स्कैनर</h3>
 
         <p>
-          कैमरा स्कैन सुविधा अगले चरण में जोड़ी जाएगी।
+          वजन मशीन का डिजिटल डिस्प्ले कैमरे के सामने रखें।
         </p>
 
+        <video
+          id="cameraVideo"
+          autoplay
+          playsinline
+          muted
+          hidden
+        ></video>
+
+        <canvas id="cameraCanvas" hidden></canvas>
+
+        <div id="cameraMessage">
+          कैमरा अभी बंद है।
+        </div>
+
         <button id="scanBtn" class="primary">
-          📷 स्कैन करें
+          📷 कैमरा चालू करें
+        </button>
+
+        <button id="captureBtn" class="secondary" hidden>
+          📸 वजन की फोटो लें
+        </button>
+
+        <button id="stopCameraBtn" class="secondary" hidden>
+          कैमरा बंद करें
+        </button>
+
+        <div id="capturedPreview"></div>
+
+        <label for="recognizedWeight">
+          पहचाना गया वजन (KG)
+        </label>
+
+        <input
+          type="number"
+          id="recognizedWeight"
+          placeholder="पहचाना हुआ वजन यहाँ दिखेगा"
+          min="0.01"
+          step="0.01"
+        >
+
+        <button id="confirmScanBtn" class="primary" hidden>
+          वजन की पुष्टि करके जोड़ें
         </button>
 
       </div>
@@ -134,7 +207,9 @@
 
         <h3>⚖️ वजन मैन्युअल जोड़ें</h3>
 
-        <label for="manualWeight">वजन (KG में)</label>
+        <label for="manualWeight">
+          वजन (KG में)
+        </label>
 
         <input
           type="number"
@@ -150,7 +225,7 @@
 
       </div>
 
-      <!-- SCAN HISTORY -->
+      <!-- WEIGHT HISTORY -->
       <div class="history-section">
 
         <h3>🧾 वजन हिस्ट्री</h3>
@@ -186,6 +261,7 @@
 
     </section>
 
+    <!-- FOOTER -->
     <footer>
       <p>🌾 Dhan Scan Calculator</p>
       <small>आपका धान, आपका हिसाब</small>
@@ -193,8 +269,10 @@
 
   </main>
 
+  <!-- MAIN APP -->
   <script src="./app.js"></script>
 
+  <!-- SERVICE WORKER -->
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
