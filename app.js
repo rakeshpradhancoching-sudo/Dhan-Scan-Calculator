@@ -1,22 +1,46 @@
 
 const DB_KEY = "dhan_scan_customers_v1";
+const ACTIVE_KEY = "dhan_scan_active_v1";
 
-let customers = JSON.parse(
-  localStorage.getItem(DB_KEY) || "[]"
-);
+let customers = [];
 
-let activeId = null;
+try {
+  const saved = JSON.parse(localStorage.getItem(DB_KEY) || "[]");
+  customers = Array.isArray(saved) ? saved : [];
+} catch (error) {
+  customers = [];
+}
+
+let activeId = localStorage.getItem(ACTIVE_KEY) || null;
 
 function saveData() {
   localStorage.setItem(DB_KEY, JSON.stringify(customers));
 }
 
+function saveActive() {
+  if (activeId) {
+    localStorage.setItem(ACTIVE_KEY, activeId);
+  } else {
+    localStorage.removeItem(ACTIVE_KEY);
+  }
+}
+
 function formatKG(value) {
-  return Number(value).toFixed(2);
+  return Number(value || 0).toFixed(2);
+}
+
+function formatQuintal(value) {
+  return (Number(value || 0) / 100).toFixed(2);
 }
 
 function getActive() {
-  return customers.find(c => c.id === activeId);
+  return customers.find(c => c.id === activeId && !c.completed);
+}
+
+function getDone(customer) {
+  return customer.scans.reduce(
+    (sum, scan) => sum + Number(scan.weight || 0), 0
+  );
 }
 
 function registerCustomer() {
@@ -28,16 +52,22 @@ function registerCustomer() {
     return;
   }
 
-  customers.push({
+  const targetKG = Math.round(quintal * 100 * 100) / 100;
+
+  const customer = {
     id: Date.now().toString(),
     name,
-    targetKG: Math.round(quintal * 100 * 100) / 100,
+    targetKG,
     scans: [],
     completed: false,
     createdAt: new Date().toISOString()
-  });
+  };
+
+  customers.push(customer);
+  activeId = customer.id;
 
   saveData();
+  saveActive();
 
   document.getElementById("customerName").value = "";
   document.getElementById("targetQuintal").value = "";
@@ -48,6 +78,7 @@ function registerCustomer() {
 
 function selectCustomer(id) {
   const customer = customers.find(c => c.id === id);
+
   if (!customer) return;
 
   if (customer.completed) {
@@ -56,17 +87,14 @@ function selectCustomer(id) {
   }
 
   activeId = id;
+  saveActive();
   render();
-}
-
-function getDone(customer) {
-  return customer.scans.reduce((sum, scan) => sum + scan.weight, 0);
 }
 
 function addWeight(value) {
   const customer = getActive();
 
-  if (!customer || customer.completed) {
+  if (!customer) {
     alert("Pehle active customer select karein.");
     return;
   }
@@ -79,37 +107,47 @@ function addWeight(value) {
   }
 
   const done = getDone(customer);
-  const remaining = Math.round((customer.targetKG - done) * 100) / 100;
+  const remaining = Math.max(
+    0,
+    Math.round((customer.targetKG - done) * 100) / 100
+  );
 
-  if (weight > remaining + 0.001) {
-    alert("Itna weight nahi jod sakte! Baaki hai: " +
-      formatKG(remaining) + " KG");
+  const cleanWeight = Math.round(weight * 100) / 100;
+
+  if (cleanWeight > remaining) {
+    alert(
+      "Itna weight nahi jod sakte!\nBaaki hai: " +
+      formatKG(remaining) + " KG"
+    );
     return;
   }
 
   customer.scans.push({
     id: Date.now().toString(),
-    weight: Math.round(weight * 100) / 100,
+    weight: cleanWeight,
     time: new Date().toISOString()
   });
+
+  const newDone = getDone(customer);
+
+  if (newDone >= customer.targetKG - 0.001) {
+    customer.completed = true;
+    customer.completedAt = new Date().toISOString();
+    activeId = null;
+    saveActive();
+    alert("🎉 Customer ka dhan poora nap gaya!");
+  }
 
   saveData();
 
   document.getElementById("manualWeight").value = "";
-
-  if (getDone(customer) >= customer.targetKG - 0.001) {
-    customer.completed = true;
-    saveData();
-    activeId = null;
-    alert("🎉 Customer ka dhan poora nap gaya!");
-  }
-
   render();
 }
 
 function deleteScan(scanId) {
   const customer = getActive();
-  if (!customer || customer.completed) return;
+
+  if (!customer) return;
 
   if (!confirm("Kya yeh weight delete karna hai?")) return;
 
@@ -123,13 +161,17 @@ function deleteScan(scanId) {
 
 function completeCustomer() {
   const customer = getActive();
+
   if (!customer) return;
 
   const done = getDone(customer);
+  const remaining = Math.max(0, customer.targetKG - done);
 
-  if (done < customer.targetKG - 0.001) {
-    if (!confirm("Abhi " + formatKG(customer.targetKG - done) +
-      " KG baaki hai. Kya phir bhi complete karna hai?")) {
+  if (remaining > 0.001) {
+    if (!confirm(
+      "Abhi " + formatKG(remaining) +
+      " KG baaki hai. Kya phir bhi complete karna hai?"
+    )) {
       return;
     }
   }
@@ -137,9 +179,13 @@ function completeCustomer() {
   customer.completed = true;
   customer.completedAt = new Date().toISOString();
 
-  saveData();
   activeId = null;
+
+  saveData();
+  saveActive();
   render();
+
+  alert("Customer ka kaam complete ho gaya!");
 }
 
 function render() {
@@ -150,7 +196,7 @@ function render() {
     customers.length;
 
   const total = customers.reduce(
-    (sum, c) => sum + getDone(c), 0
+    (sum, customer) => sum + getDone(customer), 0
   );
 
   document.getElementById("totalWeight").textContent =
@@ -162,24 +208,32 @@ function render() {
     list.textContent = "Abhi koi customer register nahi hai.";
   }
 
-  customers.slice().reverse().forEach(c => {
+  customers.slice().reverse().forEach(customer => {
     const div = document.createElement("div");
     div.className = "customer-item";
 
     const title = document.createElement("b");
-    title.textContent = c.name;
+    title.textContent = customer.name;
+
+    const done = getDone(customer);
+    const remaining = Math.max(0, customer.targetKG - done);
 
     const info = document.createElement("p");
     info.textContent =
-      formatKG(getDone(c)) + " / " +
-      formatKG(c.targetKG) + " KG (" +
-      (c.completed ? "COMPLETE" : "BAAKI") + ")";
+      formatKG(done) + " / " +
+      formatKG(customer.targetKG) + " KG | Baaki: " +
+      formatKG(remaining) + " KG | " +
+      (customer.completed ? "COMPLETE" : "BAAKI");
 
     const btn = document.createElement("button");
     btn.className = "secondary";
-    btn.textContent = c.completed ? "Completed" : "Open Customer";
-    btn.disabled = c.completed;
-    btn.onclick = () => selectCustomer(c.id);
+
+    btn.textContent = customer.completed
+      ? "Completed"
+      : "Open Customer";
+
+    btn.disabled = customer.completed;
+    btn.onclick = () => selectCustomer(customer.id);
 
     div.append(title, info, btn);
     list.appendChild(div);
@@ -197,26 +251,43 @@ function render() {
   const done = getDone(customer);
   const remaining = Math.max(0, customer.targetKG - done);
 
-  document.getElementById("activeName").textContent = customer.name;
+  document.getElementById("activeName").textContent =
+    customer.name;
+
   document.getElementById("targetDisplay").textContent =
     formatKG(customer.targetKG) + " KG";
+
   document.getElementById("doneDisplay").textContent =
     formatKG(done) + " KG";
+
   document.getElementById("remainingDisplay").textContent =
     formatKG(remaining) + " KG";
+
   document.getElementById("quintalDisplay").textContent =
-    (remaining / 100).toFixed(2) + " Quintal";
+    formatQuintal(done) + " Quintal";
 
   const history = document.getElementById("scanHistory");
   history.innerHTML = "";
+
+  if (customer.scans.length === 0) {
+    history.textContent = "Abhi koi weight nahi joda gaya hai.";
+  }
 
   customer.scans.forEach((scan, index) => {
     const div = document.createElement("div");
     div.className = "item";
 
     const info = document.createElement("span");
-    info.textContent = "Scan " + (index + 1) +
-      ": " + formatKG(scan.weight) + " KG";
+
+    const date = new Date(scan.time);
+    const dateText = Number.isNaN(date.getTime())
+      ? ""
+      : date.toLocaleString("en-IN");
+
+    info.textContent =
+      "Weight " + (index + 1) + ": " +
+      formatKG(scan.weight) + " KG" +
+      (dateText ? " | " + dateText : "");
 
     const btn = document.createElement("button");
     btn.className = "secondary";
@@ -228,7 +299,10 @@ function render() {
   });
 
   document.getElementById("addWeightBtn").disabled = false;
+  document.getElementById("manualWeight").disabled = false;
 }
+
+// BUTTON CONNECTIONS
 
 document.getElementById("registerBtn").onclick =
   registerCustomer;
@@ -251,5 +325,14 @@ document.getElementById("reportBtn").onclick = () => {
 document.getElementById("pdfBtn").onclick = () => {
   alert("PDF report agle step mein jodenge.");
 };
+
+// START APP
+
+if (activeId && !customers.some(
+  c => c.id === activeId && !c.completed
+)) {
+  activeId = null;
+  saveActive();
+}
 
 render();
