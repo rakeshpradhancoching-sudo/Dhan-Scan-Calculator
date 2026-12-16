@@ -2,198 +2,209 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#174c38">
-<meta name="description" content="Offline Dhan Mandi Weight Calculator">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#174c38">
 
-<title>Dhan Scan Calculator</title>
+  <title>Dhan Scan Calculator</title>
 
-<!-- PWA Manifest -->
-<link rel="manifest" href="./manifest.json">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon-512.svg">
+  <link rel="stylesheet" href="./style.css">
 
-<!-- App Icons -->
-<link rel="icon" type="image/png" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="description" content="Dhan Mandi Weight Calculator - KG और Quintal में वजन का हिसाब">
 
-<!-- CSS -->
-<link rel="stylesheet" href="./style.css">
-
+  <style>
+    [hidden] {
+      display: none !important;
+    }
+  </style>
 </head>
 
 <body>
 
-<header class="top-header">
-  <div class="logo">🌾</div>
-
-  <div>
-    <h2>DHAN SCAN</h2>
-    <p>Smart Weight Calculator</p>
-  </div>
-
-  <span class="offline">OFFLINE</span>
-</header>
-
-<main class="container">
-
-  <section class="welcome">
-    <h2>Namaskar! 🙏</h2>
-    <p>Dhan mandi ka poora hisaab ek jagah.</p>
-  </section>
-
-  <section class="summary-grid">
-
-    <div class="summary-card">
-      <span>Total Customers</span>
-      <h2 id="customerCount">0</h2>
+  <header class="top-header">
+    <div class="header-content">
+      <h1>🌾 Dhan Scan Calculator</h1>
+      <p>धान मंडी वजन कैलकुलेटर</p>
     </div>
+  </header>
 
-    <div class="summary-card">
-      <span>Total Napai</span>
-      <h2 id="totalWeight">0.00 KG</h2>
-    </div>
+  <main class="container">
 
-  </section>
+    <!-- SUMMARY -->
+    <section class="summary-grid">
 
-  <section class="card">
+      <div class="card summary-card">
+        <h3>कुल ग्राहक</h3>
+        <div id="customerCount">0</div>
+      </div>
 
-    <h3>👨‍🌾 Naya Customer Register</h3>
+      <div class="card summary-card">
+        <h3>कुल वजन</h3>
+        <div id="totalWeight">0 KG</div>
+      </div>
 
-    <label>Customer ka naam</label>
+    </section>
 
-    <input
-      id="customerName"
-      type="text"
-      placeholder="Naam likhiye"
-    >
+    <!-- CUSTOMER REGISTRATION -->
+    <section class="card">
 
-    <label>Kitna dhan napna hai? (Quintal)</label>
+      <h2>➕ नया ग्राहक जोड़ें</h2>
 
-    <input
-      id="targetQuintal"
-      type="number"
-      min="0.01"
-      step="0.01"
-      placeholder="Jaise 20"
-    >
+      <label for="customerName">ग्राहक का नाम</label>
+      <input
+        type="text"
+        id="customerName"
+        placeholder="ग्राहक का नाम लिखें"
+      >
 
-    <button id="registerBtn" class="primary">
-      + Register Customer
-    </button>
+      <label for="targetQuintal">कितना धान तौलना है? (क्विंटल)</label>
+      <input
+        type="number"
+        id="targetQuintal"
+        placeholder="जैसे 20"
+        min="0.01"
+        step="0.01"
+      >
 
-  </section>
+      <button id="registerBtn" class="primary">
+        ग्राहक रजिस्टर करें
+      </button>
 
-  <section class="card">
+    </section>
 
-    <h3>📋 Customer List</h3>
+    <!-- CUSTOMER LIST -->
+    <section class="card">
 
-    <div id="customerList">
-      <p class="empty">
-        Abhi koi customer register nahi hai.
+      <h2>👥 ग्राहक सूची</h2>
+
+      <div id="customerList">
+        अभी कोई ग्राहक नहीं है।
+      </div>
+
+    </section>
+
+    <!-- CURRENT CUSTOMER -->
+    <section id="workSection" class="card" hidden>
+
+      <h2>📋 वर्तमान ग्राहक</h2>
+
+      <h3 id="activeName">ग्राहक का नाम</h3>
+
+      <div class="weight-box">
+        <div>
+          <span>कुल निर्धारित वजन</span>
+          <h2 id="targetDisplay">0 KG</h2>
+        </div>
+
+        <div>
+          <span>अब तक तौला गया</span>
+          <h2 id="doneDisplay">0 KG</h2>
+        </div>
+
+        <div>
+          <span>बाकी वजन</span>
+          <h2 id="remainingDisplay">0 KG</h2>
+        </div>
+
+        <div>
+          <span>कुल क्विंटल</span>
+          <h2 id="quintalDisplay">0 क्विंटल</h2>
+        </div>
+      </div>
+
+      <!-- CAMERA SCANNER -->
+      <div class="scanner-section">
+
+        <h3>📷 कैमरा से वजन स्कैन करें</h3>
+
+        <p>
+          कैमरा स्कैन सुविधा अगले चरण में जोड़ी जाएगी।
+        </p>
+
+        <button id="scanBtn" class="primary">
+          📷 स्कैन करें
+        </button>
+
+      </div>
+
+      <!-- MANUAL WEIGHT -->
+      <div class="manual-section">
+
+        <h3>⚖️ वजन मैन्युअल जोड़ें</h3>
+
+        <label for="manualWeight">वजन (KG में)</label>
+
+        <input
+          type="number"
+          id="manualWeight"
+          placeholder="जैसे 45.50"
+          min="0.01"
+          step="0.01"
+        >
+
+        <button id="addWeightBtn" class="primary">
+          वजन जोड़ें
+        </button>
+
+      </div>
+
+      <!-- SCAN HISTORY -->
+      <div class="history-section">
+
+        <h3>🧾 वजन हिस्ट्री</h3>
+
+        <div id="scanHistory">
+          अभी कोई वजन नहीं जोड़ा गया है।
+        </div>
+
+      </div>
+
+      <button id="completeBtn" class="secondary">
+        ग्राहक का काम पूरा करें
+      </button>
+
+    </section>
+
+    <!-- REPORTS -->
+    <section class="card">
+
+      <h2>📊 रिपोर्ट</h2>
+
+      <p>
+        सभी ग्राहकों के वजन का हिसाब देखने के लिए रिपोर्ट खोलें।
       </p>
-    </div>
 
-  </section>
+      <button id="reportBtn" class="primary">
+        रिपोर्ट देखें
+      </button>
 
-  <section id="workSection" class="card" hidden>
+      <button id="pdfBtn" class="secondary">
+        PDF रिपोर्ट बनाएं
+      </button>
 
-    <h3>⚖️ Current Customer</h3>
+    </section>
 
-    <h2 id="activeName">Customer Name</h2>
+    <footer>
+      <p>🌾 Dhan Scan Calculator</p>
+      <small>आपका धान, आपका हिसाब</small>
+    </footer>
 
-    <div class="weight-box">
+  </main>
 
-      <small>Total Registered</small>
-      <h2 id="targetDisplay">0 KG</h2>
+  <script src="./app.js"></script>
 
-      <small>Ab Tak Nap Chuka</small>
-      <h2 id="doneDisplay">0 KG</h2>
-
-      <small>Abhi Baaki</small>
-      <h1 id="remainingDisplay">0 KG</h1>
-
-      <p id="quintalDisplay">0.00 Quintal</p>
-
-    </div>
-
-    <h3>📷 Weight Scanner</h3>
-
-    <button id="scanBtn" class="primary">
-      OPEN CAMERA SCANNER
-    </button>
-
-    <h3>Manual Weight Entry</h3>
-
-    <input
-      id="manualWeight"
-      type="number"
-      min="0.01"
-      step="0.01"
-      placeholder="Weight KG mein"
-    >
-
-    <button id="addWeightBtn" class="primary">
-      ADD WEIGHT
-    </button>
-
-    <h3>Scan History</h3>
-
-    <div id="scanHistory">
-      <p class="empty">Abhi koi scan nahi hua.</p>
-    </div>
-
-    <button id="completeBtn" class="secondary">
-      Customer Complete
-    </button>
-
-  </section>
-
-  <section class="card">
-
-    <h3>📊 Reports</h3>
-
-    <button id="reportBtn" class="secondary">
-      View All Reports
-    </button>
-
-    <button id="pdfBtn" class="secondary">
-      Download PDF
-    </button>
-
-  </section>
-
-</main>
-
-<footer>
-  <p>DHAN SCAN CALCULATOR</p>
-  <small>Offline Mandi Management System</small>
-</footer>
-
-<!-- App JavaScript -->
-<script src="./app.js"></script>
-
-<!-- Offline Service Worker -->
-<script>
-if ("serviceWorker" in navigator) {
-
-  window.addEventListener("load", async () => {
-
-    try {
-
-      await navigator.serviceWorker.register("./sw.js");
-
-      console.log("Offline system ready");
-
-    } catch (error) {
-
-      console.error("Service Worker Error:", error);
-
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js")
+          .catch(function (error) {
+            console.log("Service Worker Error:", error);
+          });
+      });
     }
-
-  });
-
-}
-</script>
+  </script>
 
 </body>
 </html>
